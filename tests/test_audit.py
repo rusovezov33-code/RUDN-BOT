@@ -120,7 +120,7 @@ def test_thursday_med_informatics_single_lesson():
     moment = datetime(2026, 10, 29, 13, 25, tzinfo=tu.MSK)
     assert tu.lesson_state(thu[0].time, moment) == "now"
     tue = tu.lessons_for(date(2026, 10, 27))[0]
-    assert tue.subject == "Латинский язык" and "подгруппа А" in tue.place
+    assert tue.subject == "Латинский язык" and tue.place == "ЕГФ ауд. 284"
 
 
 # --- #9: обрезка длинной строки без двойного экранирования

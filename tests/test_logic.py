@@ -12,8 +12,8 @@ def test_schedule_config_is_valid_and_has_official_pairs():
             assert l.weeks in ("both", "upper", "lower"), (code, l)
             assert l.time and l.subject, (code, l)
     tue = [(l.time, l.subject, l.weeks) for l in cfg.days["ВТ"]]
-    # Официальное расписание осень 2026: физика во вторник по верхней неделе
-    assert ("16:30–17:50", "Физика", "upper") in tue
+    # ТУИС 03.12.2026: практика физики во вторник каждую неделю; лекция — по нижней
+    assert ("16:30–17:50", "Физика", "both") in tue
     assert ("19:30–20:50", "Физика", "lower") in tue
 
 
@@ -85,19 +85,19 @@ def test_economics_is_every_thursday_in_person():
     for day in (date(2026, 11, 19), date(2026, 10, 29)):
         econ = [l for l in tu.lessons_for(day) if l.subject == "Экономика"]
         assert len(econ) == 1 and econ[0].time == "16:30–17:50"
-        assert "219" in econ[0].place and "213" in econ[0].place
+        assert "213" in econ[0].place and "219" not in econ[0].place
     assert all(l.subject != "Экономика" for l in tu.lessons_for(date(2026, 10, 31)))
     from rudn.features.schedule import day_lines
     text = "\n".join(
         day_lines({"homework": []}, date(2026, 11, 19), datetime(2026, 11, 19, 12, 0, tzinfo=tu.MSK), detailed=True)
     )
     assert "Экономика" in text and "16:30–17:50" in text
-    assert "219" in text and "213" in text
+    assert "213" in text and "219" not in text
 
 def test_math_seminar_friday_lower_week_room_147():
     cfg = config.schedule()
     fri = [(l.time, l.subject, l.place, l.weeks) for l in cfg.days["ПТ"]]
-    assert ("13:30–14:50", "Математика", "сем ЕГФ ауд. 147", "lower") in fri
+    assert ("13:30–14:50", "Математика", "ЕГФ ауд. 147", "lower") in fri
     # лекция по математике остаётся дистанционной
     thu = [(l.time, l.subject, l.place, l.weeks) for l in cfg.days["ЧТ"]]
     assert ("19:30–20:50", "Математика", "лек (ДОТ)", "upper") in thu
@@ -105,7 +105,7 @@ def test_math_seminar_friday_lower_week_room_147():
     for day in (date(2026, 11, 20), date(2026, 12, 4)):
         math = [l for l in tu.lessons_for(day) if l.subject == "Математика"]
         assert len(math) == 1 and math[0].time == "13:30–14:50"
-        assert math[0].place == "сем ЕГФ ауд. 147"
+        assert math[0].place == "ЕГФ ауд. 147"
     assert all(l.subject != "Математика" for l in tu.lessons_for(date(2026, 11, 27)))
     from rudn.features.schedule import day_lines
     text = "\n".join(
@@ -114,3 +114,37 @@ def test_math_seminar_friday_lower_week_room_147():
     assert "Математика" in text and "13:30–14:50" in text
     assert "147" in text and "404" not in text
 
+
+
+def test_week_parity_matches_tuis_30_11_lower():
+    assert tu.week_type(date(2026, 11, 30)) == "lower"
+    assert tu.week_type(date(2026, 12, 3)) == "lower"
+    assert tu.week_type(date(2026, 12, 7)) == "upper"
+
+
+def test_thu_2026_12_03_matches_tuis():
+    """Главный экран 03.12.2026 (нижний четверг) — снимок ТУИС 03.12.2026."""
+    from rudn.features.schedule import day_lines, summary
+
+    tu.set_now(datetime(2026, 12, 3, 9, 0, tzinfo=tu.MSK))
+    try:
+        lessons = tu.lessons_for(date(2026, 12, 3))
+        got = [(l.time, l.subject, l.place, l.weeks) for l in lessons]
+        assert got == [
+            ("10:30–11:50", "Основы военной подготовки / БЖД", "ВПМ-1", "both"),
+            ("12:00–14:10", "Медицинская информатика", "лаб ЕГФ ауд. 452", "both"),
+            ("16:30–17:50", "Экономика", "ГК ауд. 213", "both"),
+            ("18:00–19:20", "Химия биогенных элементов", "лаб (ДОТ)", "both"),
+        ]
+        text = "\n".join(day_lines({"homework": []}, date(2026, 12, 3), datetime(2026, 12, 3, 9, 0, tzinfo=tu.MSK), detailed=True))
+        assert "10:30–11:50  Основы военной подготовки / БЖД · ВПМ-1" in text
+        assert "12:00–14:10  Медицинская информатика · лаб ЕГФ ауд. 452" in text
+        assert "16:30–17:50  Экономика · ГК ауд. 213" in text
+        assert "18:00–19:20  Химия биогенных элементов · онлайн" in text
+        assert "ДОТ" not in text
+        home = "\n".join(summary(type("Ctx", (), {})()))
+        assert "10:30–11:50  Основы военной подготовки · ВПМ-1" in home
+        assert "Экономика · ГК ауд. 213" in home
+        assert "Химия биогенных элементов · онлайн" in home
+    finally:
+        tu.set_now(None)

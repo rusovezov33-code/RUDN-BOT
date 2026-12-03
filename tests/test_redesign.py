@@ -75,6 +75,7 @@ def test_main_screen_28_10(use_data):
     assert text.startswith("<b>Среда, 4 ноября</b> · нижняя неделя\n\n")
     # как раньше: начало–конец, предмет, корпус и аудитория; ДОТ — «онлайн»
     assert "\n12:00–13:20  Введение в специальность · АТИ-250\n" in text
+    assert "\n13:30–14:50  ВВС — ознакомительная практика · АТИ-250\n" in text
     assert "\n15:00–16:20  РКИ · ЕГФ ауд. 359\n16:30–17:50  РКИ · ЕГФ ауд. 359\n" in text
     assert "\n19:30–20:50  ОРГ · онлайн\n" in text and "ДОТ" not in text
     assert "\nВзять: халат, шапочка, сменка" in text
@@ -87,7 +88,7 @@ def test_tomorrow_shows_rooms_inline(use_data):
     press(bot, "d:tm")
     text = bot.last_screen().text
     assert "\n15:00–16:20  РКИ · ЕГФ ауд. 359\n" in text
-    assert "Основы военной подготовки · онлайн" in text
+    assert "Основы военной подготовки / БЖД · онлайн" in text
     assert emoji_count(text.split("\n", 1)[1]) == 0
 
 
