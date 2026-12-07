@@ -25,7 +25,7 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s4"  # игра «Реакция!»
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s5"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
 
@@ -43,6 +43,7 @@ FIRST_SECTION = "Алканы и галогеналканы"
 SECOND_SECTION = "Алкены, алкины и диены"
 THIRD_SECTION = "Арены и ориентанты"
 FOURTH_SECTION = "Спирты, фенолы и тиолы"
+FIFTH_SECTION = "Амины и анилин"
 
 
 def _bank(html: str) -> list:
@@ -54,7 +55,7 @@ def test_chemistry_button_is_reaction_web_app():
     row = games_row()
     btn = next(b for b in row if b.text == "🧪 Химия")
     assert btn.web_app is not None
-    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s4"
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s5"
 
 
 def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
@@ -63,7 +64,7 @@ def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
     assert "https://telegram.org/js/telegram-web-app.js" in html
     assert "tg.ready();tg.expand()" in html
     assert "viewport-fit=cover" in html
-    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}','{SECOND_SECTION}','{THIRD_SECTION}','{FOURTH_SECTION}']" in html
+    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}','{SECOND_SECTION}','{THIRD_SECTION}','{FOURTH_SECTION}','{FIFTH_SECTION}']" in html
     assert "· скоро" in html
     # новый ключ облака; старый прогресс химии не трогаем
     assert "reactionTgV1" in html
@@ -129,3 +130,11 @@ def test_reaction_section4_open():
     bank = _bank(html)
     assert f"'{FOURTH_SECTION}'" in html.split("const OPEN_SECTIONS=")[1].split(";")[0]
     assert sum(1 for q in bank if q[0] == FOURTH_SECTION) == 22  # реакции 32–53
+
+
+def test_reaction_section5_open_and_diazonium_warning():
+    html = GAME.read_text(encoding="utf-8")
+    bank = _bank(html)
+    assert f"'{FIFTH_SECTION}'" in html.split("const OPEN_SECTIONS=")[1].split(";")[0]
+    assert sum(1 for q in bank if q[0] == FIFTH_SECTION) == 12  # реакции 54–65
+    assert "⚠ нет в лекциях, проверено по: LibreTexts (Reactions of Diazonium Salts)" in bank[63][5]
