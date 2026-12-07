@@ -25,5 +25,64 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/"
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s1"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
+
+
+# --- игра «Реакция!» вместо прежнего тренажёра химии ---
+import asyncio
+import json
+from pathlib import Path
+
+from aiohttp.test_utils import TestClient, TestServer
+
+from rudn.core import web
+
+GAME = Path(__file__).resolve().parents[1] / "content" / "games" / "reaction.html"
+FIRST_SECTION = "Алканы и галогеналканы"
+
+
+def _bank(html: str) -> list:
+    script = html.split("<script>")[-1].split("</script>")[0]
+    return json.loads(script.split("const bank=")[1].split(";\nconst el=")[0])
+
+
+def test_chemistry_button_is_reaction_web_app():
+    row = games_row()
+    btn = next(b for b in row if b.text == "🧪 Химия")
+    assert btn.web_app is not None
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s1"
+
+
+def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
+    html = GAME.read_text(encoding="utf-8")
+    assert "Реакция! • Органика к КР № 1" in html
+    assert "https://telegram.org/js/telegram-web-app.js" in html
+    assert "tg.ready();tg.expand()" in html
+    assert "viewport-fit=cover" in html
+    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}']" in html
+    assert "· скоро" in html
+    # новый ключ облака; старый прогресс химии не трогаем
+    assert "reactionTgV1" in html
+    assert "chemOrg" not in html
+    bank = _bank(html)
+    assert len(bank) == 113
+    assert bank[0][0] == FIRST_SECTION
+    assert sum(1 for q in bank if q[0] == FIRST_SECTION) == 9
+
+
+def test_reaction_route_serves_game():
+    asyncio.run(_reaction_route_serves_game())
+
+
+async def _reaction_route_serves_game():
+    app = web.build_app(bot=None, http=None)
+    async with TestClient(TestServer(app)) as client:
+        for path in ("/reaction/", "/reaction"):
+            resp = await client.get(path)
+            assert resp.status == 200
+            assert resp.content_type == "text/html"
+            body = await resp.text()
+            assert body == GAME.read_text(encoding="utf-8")
+            assert "Реакция!" in body
+        assert (await client.get("/health")).status == 200

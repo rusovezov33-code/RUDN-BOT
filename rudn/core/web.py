@@ -185,6 +185,21 @@ async def math_pdf_file(request: web.Request) -> web.Response:
     )
 
 
+# Игра «Реакция!» (органика к КР №1) — заменяет прежний тренажёр «🧪 Химия».
+# Публичная копия лежит на GitHub Pages chem-organic; здесь — та же страница из репозитория бота.
+REACTION_GAME = Path(__file__).resolve().parents[2] / "content" / "games" / "reaction.html"
+
+
+async def reaction_game(_request: web.Request) -> web.Response:
+    if not REACTION_GAME.is_file():
+        return web.Response(status=404, text="Игра не найдена.")
+    return web.Response(
+        body=REACTION_GAME.read_bytes(),
+        content_type="text/html",
+        charset="utf-8",
+        headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+    )
+
 def build_app(bot: Any, http: ClientSession) -> web.Application:
     app = web.Application()
     app["bot"] = bot
@@ -196,4 +211,6 @@ def build_app(bot: Any, http: ClientSession) -> web.Application:
     app.router.add_get("/math-pdf/", math_pdf_index)
     app.router.add_get("/math-pdf", math_pdf_index)
     app.router.add_get("/math-pdf/{name}", math_pdf_file)
+    app.router.add_get("/reaction/", reaction_game)
+    app.router.add_get("/reaction", reaction_game)
     return app
