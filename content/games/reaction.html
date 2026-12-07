@@ -25,7 +25,7 @@ el('action').onclick=act;
 const tg=(()=>{try{return window.Telegram&&window.Telegram.WebApp}catch{return null}})();
 try{if(tg){tg.ready();tg.expand()}}catch{}
 /* Разделы, открытые сейчас. Остальные — «скоро» (проверяются по материалам преподавателя по одному). */
-const OPEN_SECTIONS=['Алканы и галогеналканы','Алкены, алкины и диены'];
+const OPEN_SECTIONS=['Алканы и галогеналканы','Алкены, алкины и диены','Арены и ориентанты'];
 const isOpen=t=>OPEN_SECTIONS.includes(t);
 /* Прогресс в Telegram CloudStorage: один новый ключ reactionTgV1 = {секция: прогресс}. Старые ключи прежнего тренажёра химии не трогаем. */
 const TG_KEY='reactionTgV1';
