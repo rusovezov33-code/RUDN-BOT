@@ -25,7 +25,7 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s1"  # игра «Реакция!»
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
 
@@ -40,6 +40,7 @@ from rudn.core import web
 
 GAME = Path(__file__).resolve().parents[1] / "content" / "games" / "reaction.html"
 FIRST_SECTION = "Алканы и галогеналканы"
+SECOND_SECTION = "Алкены, алкины и диены"
 
 
 def _bank(html: str) -> list:
@@ -51,7 +52,7 @@ def test_chemistry_button_is_reaction_web_app():
     row = games_row()
     btn = next(b for b in row if b.text == "🧪 Химия")
     assert btn.web_app is not None
-    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s1"
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2"
 
 
 def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
@@ -60,7 +61,7 @@ def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
     assert "https://telegram.org/js/telegram-web-app.js" in html
     assert "tg.ready();tg.expand()" in html
     assert "viewport-fit=cover" in html
-    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}']" in html
+    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}','{SECOND_SECTION}']" in html
     assert "· скоро" in html
     # новый ключ облака; старый прогресс химии не трогаем
     assert "reactionTgV1" in html
@@ -86,3 +87,18 @@ async def _reaction_route_serves_game():
             assert body == GAME.read_text(encoding="utf-8")
             assert "Реакция!" in body
         assert (await client.get("/health")).status == 200
+
+
+def test_reaction_section2_open_and_warnings():
+    html = GAME.read_text(encoding="utf-8")
+    bank = _bank(html)
+    sec2 = [q for q in bank if q[0] == SECOND_SECTION]
+    assert len(sec2) == 14  # реакции 9–22
+    marked = [q[8] for q in bank if "⚠" in q[3]]
+    assert marked == [16, 22]
+    assert "⚠ — нет в лекциях Егоровой" in html
+    # №21: пояснение говорит, что обычно образуется смесь 1,2- и 1,4-продуктов
+    assert "смесь продуктов 1,2- и 1,4-присоединения" in bank[21][5]
+    # раздел 1 не изменён
+    orig_first = [q for q in bank if q[0] == FIRST_SECTION]
+    assert all("⚠" not in q[3] for q in orig_first)
