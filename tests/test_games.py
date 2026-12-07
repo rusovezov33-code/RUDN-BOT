@@ -25,7 +25,7 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s6"  # игра «Реакция!»
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s7"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
 
@@ -45,6 +45,7 @@ THIRD_SECTION = "Арены и ориентанты"
 FOURTH_SECTION = "Спирты, фенолы и тиолы"
 FIFTH_SECTION = "Амины и анилин"
 SIXTH_SECTION = "Альдегиды и кетоны"
+SEVENTH_SECTION = "Карбоновые кислоты и производные"
 
 
 def _bank(html: str) -> list:
@@ -56,7 +57,7 @@ def test_chemistry_button_is_reaction_web_app():
     row = games_row()
     btn = next(b for b in row if b.text == "🧪 Химия")
     assert btn.web_app is not None
-    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s6"
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s7"
 
 
 def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
@@ -65,7 +66,7 @@ def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
     assert "https://telegram.org/js/telegram-web-app.js" in html
     assert "tg.ready();tg.expand()" in html
     assert "viewport-fit=cover" in html
-    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}','{SECOND_SECTION}','{THIRD_SECTION}','{FOURTH_SECTION}','{FIFTH_SECTION}','{SIXTH_SECTION}']" in html
+    assert f"const OPEN_SECTIONS=['{FIRST_SECTION}','{SECOND_SECTION}','{THIRD_SECTION}','{FOURTH_SECTION}','{FIFTH_SECTION}','{SIXTH_SECTION}','{SEVENTH_SECTION}']" in html
     assert "· скоро" in html
     # новый ключ облака; старый прогресс химии не трогаем
     assert "reactionTgV1" in html
@@ -148,3 +149,10 @@ def test_reaction_section6_open():
     assert sum(1 for q in bank if q[0] == SIXTH_SECTION) == 16  # реакции 66–81
     # №68: в лекции гидролиз бензилиденхлорида записан с водой
     assert "без щёлочи" in bank[68][5]
+
+
+def test_reaction_section7_open():
+    html = GAME.read_text(encoding="utf-8")
+    bank = _bank(html)
+    assert f"'{SEVENTH_SECTION}'" in html.split("const OPEN_SECTIONS=")[1].split(";")[0]
+    assert sum(1 for q in bank if q[0] == SEVENTH_SECTION) == 23  # реакции 82–104
