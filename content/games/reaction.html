@@ -61,8 +61,12 @@ function activeQuestions(){return section?bank.filter(q=>q[0]===section):bank}
 function save(){
  if(reviewing)return;
  try{localStorage.setItem('reaction-full-v1:'+section,JSON.stringify({next:index+Number(checked),points,streak,wrong:wrong.map(q=>q[8]),at:Date.now()}))}catch{}
- cloud.queue();
+  cloud.queue();
 }
+/* Последний выбранный раздел — чтобы при открытии продолжить с него. */
+const LAST_KEY='reaction-full-v1:lastSection';
+function rememberSection(t){try{localStorage.setItem(LAST_KEY,t)}catch{}}
+function lastSection(){let t='';try{t=localStorage.getItem(LAST_KEY)||''}catch{}return isOpen(t)?t:OPEN_SECTIONS[0]}
 function openSection(t,reset=false){
  if(!isOpen(t))t=OPEN_SECTIONS[0];
  section=t;select.value=t;reviewing=false;
@@ -73,11 +77,11 @@ function openSection(t,reset=false){
  if(index===queue.length)finish();else render();
  }else if(reset)save();
 }
-select.onchange=()=>openSection(select.value);
+select.onchange=()=>{openSection(select.value);rememberSection(section)};
 el('again').onclick=()=>openSection(section,true);
 el('review').onclick=()=>{reviewing=true;start(wrong,'Работа над ошибками');el('question').focus()};
 document.addEventListener('keydown',e=>{if(!el('game').hidden&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)){choose(Number(e.key)-1)}});
-openSection(OPEN_SECTIONS[0]);
+openSection(lastSection());
 cloud.pull().then(changed=>{if(changed&&!checked)openSection(section)});
 /* Офлайн-кэш (service worker сайта chem-organic). Версия поднята при замене на игру «Реакция!». */
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}

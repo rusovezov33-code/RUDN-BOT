@@ -25,7 +25,7 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2"  # игра «Реакция!»
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2r"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
 
@@ -52,7 +52,7 @@ def test_chemistry_button_is_reaction_web_app():
     row = games_row()
     btn = next(b for b in row if b.text == "🧪 Химия")
     assert btn.web_app is not None
-    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2"
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s2r"
 
 
 def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
@@ -102,3 +102,11 @@ def test_reaction_section2_open_and_warnings():
     # раздел 1 не изменён
     orig_first = [q for q in bank if q[0] == FIRST_SECTION]
     assert all("⚠" not in q[3] for q in orig_first)
+
+
+def test_reaction_remembers_last_section():
+    html = GAME.read_text(encoding="utf-8")
+    assert "const LAST_KEY='reaction-full-v1:lastSection'" in html
+    assert "select.onchange=()=>{openSection(select.value);rememberSection(section)}" in html
+    assert "openSection(lastSection());" in html
+    assert "chemOrg" not in html
