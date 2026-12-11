@@ -200,6 +200,22 @@ async def reaction_game(_request: web.Request) -> web.Response:
         headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
     )
 
+# «Реакция! · Практикум по органике» — текущая игра «🧪 Химия» (итоговая + базовая органика).
+# Публичная копия — GitHub Pages chem-organic; здесь та же страница из репозитория бота.
+PRACTICUM_GAME = Path(__file__).resolve().parents[2] / "content" / "games" / "practicum.html"
+
+
+async def practicum_game(_request: web.Request) -> web.Response:
+    if not PRACTICUM_GAME.is_file():
+        return web.Response(status=404, text="Игра не найдена.")
+    return web.Response(
+        body=PRACTICUM_GAME.read_bytes(),
+        content_type="text/html",
+        charset="utf-8",
+        headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 def build_app(bot: Any, http: ClientSession) -> web.Application:
     app = web.Application()
     app["bot"] = bot
@@ -213,4 +229,6 @@ def build_app(bot: Any, http: ClientSession) -> web.Application:
     app.router.add_get("/math-pdf/{name}", math_pdf_file)
     app.router.add_get("/reaction/", reaction_game)
     app.router.add_get("/reaction", reaction_game)
+    app.router.add_get("/practicum/", practicum_game)
+    app.router.add_get("/practicum", practicum_game)
     return app

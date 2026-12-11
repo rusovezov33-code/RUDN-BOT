@@ -25,7 +25,7 @@ def test_elementology_colloquium_game_present():
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
     assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=12"
-    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s8"  # игра «Реакция!»
+    assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=practicum-1"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
 
@@ -58,7 +58,7 @@ def test_chemistry_button_is_reaction_web_app():
     row = games_row()
     btn = next(b for b in row if b.text == "🧪 Химия")
     assert btn.web_app is not None
-    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-s8"
+    assert btn.web_app.url == "https://rusovezov33-code.github.io/chem-organic/?v=practicum-1"
 
 
 def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
@@ -76,6 +76,39 @@ def test_reaction_game_asset_is_telegram_ready_and_only_first_section_open():
     assert len(bank) == 113
     assert bank[0][0] == FIRST_SECTION
     assert sum(1 for q in bank if q[0] == FIRST_SECTION) == 9
+
+
+PRACTICUM = Path(__file__).resolve().parents[1] / "content" / "games" / "practicum.html"
+
+
+def test_practicum_asset_is_telegram_ready():
+    html = PRACTICUM.read_text(encoding="utf-8")
+    assert "Реакция! · Практикум по органике" in html
+    assert "https://telegram.org/js/telegram-web-app.js" in html
+    assert "tg.ready();tg.expand()" in html
+    assert "viewport-fit=cover" in html
+    assert "BackButton" in html and "setHeaderColor" in html
+    # прогресс: новый ключ облака + прежний ключ localStorage; ключ старого тренажёра не используется
+    assert "practicumTgV1" in html
+    assert "organika.final.studied.v1" in html
+    assert "chemOrg" not in html
+    assert "serviceWorker" in html
+
+
+def test_practicum_route_serves_game():
+    asyncio.run(_practicum_route_serves_game())
+
+
+async def _practicum_route_serves_game():
+    app = web.build_app(bot=None, http=None)
+    async with TestClient(TestServer(app)) as client:
+        for path in ("/practicum/", "/practicum"):
+            resp = await client.get(path)
+            assert resp.status == 200
+            assert resp.content_type == "text/html"
+            assert await resp.text() == PRACTICUM.read_text(encoding="utf-8")
+        # прежняя игра КР1 остаётся доступной
+        assert (await client.get("/reaction/")).status == 200
 
 
 def test_reaction_route_serves_game():
