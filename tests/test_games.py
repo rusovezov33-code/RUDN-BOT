@@ -24,7 +24,7 @@ def test_elementology_colloquium_game_present():
     urls = dict(GAMES)
     assert urls["⚛️ Элементы"].startswith("https://rusovezov33-code.github.io/elem-colloquium/")
     # прежние игры не тронуты
-    assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=hw-1"
+    assert urls["🦴 Латынь"] == "https://rusovezov33-code.github.io/latin-anatomy/?v=hw-2"
     assert urls["🧪 Химия"] == "https://rusovezov33-code.github.io/chem-organic/?v=reaction-back"  # игра «Реакция!»
     assert len({u for _, u in GAMES}) == len(GAMES)
 
