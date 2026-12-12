@@ -3,7 +3,7 @@ from rudn.core.ui import GAMES, app_btn, games_row
 
 def test_games_are_https_web_apps():
     row = games_row()
-    assert len(row) == 3
+    assert len(row) == 4
     for btn, (_, url) in zip(row, GAMES):
         assert btn.web_app is not None and btn.web_app.url == url
         assert url.startswith("https://rusovezov33-code.github.io/")
@@ -203,3 +203,10 @@ def test_reaction_section8_open_all_unlocked_and_diol_warning():
     assert "const ALL_OPEN=true;" in html
     assert "Вся шпаргалка по порядку · скоро" not in html.split("<script>")[-1].split("o.disabled=!ALL_OPEN")[0] or "ALL_OPEN?" in html
     assert "⚠ нет в лекциях, проверено по: LibreTexts (исчерпывающее окисление KMnO4" in bank[105][5]
+
+
+def test_bioelementy_mini_app_present():
+    from rudn.core.ui import GAMES
+    urls = dict(GAMES)
+    assert urls["🧬 Элементология"].startswith("https://rusovezov33-code.github.io/bioelementy/?v=")
+    assert "⚛️ Элементы" in urls
