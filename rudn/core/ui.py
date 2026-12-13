@@ -59,7 +59,7 @@ def app_btn(text: str, url: str) -> InlineKeyboardButton:
 
 # Учебные игры (GitHub Pages) — кнопки в «📚 Уроки»
 GAMES = (
-    ("🦴 Латынь", "https://rusovezov33-code.github.io/latin-anatomy/?v=hw-2"),
+    ("🦴 Латынь", "https://rusovezov33-code.github.io/latin-anatomy/?v=mus-1"),
     ("🧪 Химия", "https://rusovezov33-code.github.io/chem-organic/?v=reaction-back"),  # игра «Реакция!» КР1, все разделы (практикум — /practicum/ на сайте)
     ("⚛️ Элементы", "https://rusovezov33-code.github.io/elem-colloquium/?v=1"),
     ("🧬 Элементология", "https://rusovezov33-code.github.io/bioelementy/?v=bio-5"),  # V5 13.12.2026, тренажёр по лекциям
