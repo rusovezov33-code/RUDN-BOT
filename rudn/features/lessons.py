@@ -337,7 +337,7 @@ async def screen_today(ctx: Ctx, notice: str | None = None) -> None:
     rows.append([b("🗓 План по дням", "ls:P"), b("📚 Все уроки", "ls:A")])
     rows.append(games_row())
     rows.append([app_btn("🧪 Химия: итоговая", "https://rusovezov33-code.github.io/chem-organic/practicum/")])
-    rows.append([url_btn("🎮 Латынь к контрольной", "https://latin-kontrolnaya.uniquemonad2.chatgpt.site/")])
+    rows.append([url_btn("Латынь КР", "https://latin-kontrolnaya.uniquemonad2.chatgpt.site/")])
     rows.append(nav())
     await ctx.show("\n".join(lines), rows)
 
